@@ -3,270 +3,172 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sci-Fi Space Fight // Mobile</title>
+  <title>360° Plasma Fighter</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body {
-      background: #030610;
-      color: #00f3ff;
-      font-family: 'Segoe UI', sans-serif;
-      overflow: hidden;
-      touch-action: none;
-    }
-    canvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-      background: radial-gradient(circle at center, #091530 0%, #02040a 100%);
-    }
-    .hud {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      display: flex;
-      justify-content: space-between;
-      padding: 14px 18px;
-      font-weight: bold;
-      font-size: 1rem;
-      letter-spacing: 1px;
-      text-shadow: 0 0 8px #00f3ff;
-      pointer-events: none;
-      z-index: 10;
-    }
-    .hp { color: #ff0055; text-shadow: 0 0 8px #ff0055; }
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 4, 12, 0.88);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 20px;
-      z-index: 20;
-    }
-    .overlay h1 {
-      font-size: 2rem;
-      letter-spacing: 2px;
-      text-shadow: 0 0 15px #00f3ff;
-      margin-bottom: 10px;
-    }
-    .overlay p {
-      color: #9ec5fe;
-      font-size: 0.95rem;
-      margin-bottom: 24px;
-      line-height: 1.5;
-    }
-    .btn {
-      padding: 14px 34px;
-      font-size: 1.05rem;
-      font-weight: bold;
-      color: #02040a;
-      background: #00f3ff;
-      border: none;
-      border-radius: 30px;
-      box-shadow: 0 0 20px #00f3ff;
-      letter-spacing: 1.5px;
-      cursor: pointer;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body { background: #020308; color: #00f3ff; font-family: sans-serif; overflow: hidden; touch-action: none; }
+    canvas { display: block; width: 100vw; height: 100vh; background: radial-gradient(circle, #0d1636 0%, #020308 100%); }
+    .hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 14px 18px; font-weight: 800; font-size: 0.95rem; text-shadow: 0 0 10px #00f3ff; pointer-events: none; z-index: 10; }
+    .nova { color: #ff00ff; text-shadow: 0 0 10px #ff00ff; }
+    .hp { color: #00ff9d; text-shadow: 0 0 10px #00ff9d; }
+    .overlay { position: fixed; inset: 0; background: rgba(2,3,10,0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; z-index: 20; }
+    h1 { font-size: 2rem; letter-spacing: 2px; background: linear-gradient(90deg, #00f3ff, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+    p { color: #a5c8ff; margin-bottom: 24px; line-height: 1.5; font-size: 0.95rem; }
+    button { padding: 14px 36px; font-size: 1rem; font-weight: bold; color: #020308; background: linear-gradient(90deg, #00f3ff, #ff00ff); border: none; border-radius: 30px; box-shadow: 0 0 20px #ff00ff; cursor: pointer; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
 <div class="hud">
-  <div>SCORE: <span id="score">0</span></div>
+  <div>SCORE: <span id="sc">0</span></div>
+  <div class="nova">PLASMA: <span id="cd">3.0</span>s</div>
   <div class="hp">HP: <span id="hp">100</span>%</div>
 </div>
-
 <canvas id="c"></canvas>
-
-<div id="overlay" class="overlay">
-  <h1 id="title">SPACE FIGHTER</h1>
-  <p id="desc">স্ক্রিনে আঙুল চেপে ধরে প্লেন ডানে-বামে সরান।<br>লেজার অটোমেটিক ফায়ার হবে!</p>
-  <button class="btn" id="startBtn">START GAME</button>
+<div id="ov" class="overlay">
+  <h1 id="ti">NOVA PLASMA 2D</h1>
+  <p id="de">আঙুল দিয়ে প্লেন সরান। প্রতি ৩ সেকেন্ড পর পর<br>চারদিকে 360° প্লাজমা ব্লাস্ট হয়ে সব শত্রু শেষ হবে!</p>
+  <button id="btn">LAUNCH</button>
 </div>
 
 <script>
-  const canvas = document.getElementById('c');
-  const ctx = canvas.getContext('2d');
-  const scoreEl = document.getElementById('score');
-  const hpEl = document.getElementById('hp');
-  const overlay = document.getElementById('overlay');
-  const titleEl = document.getElementById('title');
-  const descEl = document.getElementById('desc');
-  const startBtn = document.getElementById('startBtn');
+  const c = document.getElementById('c'), ctx = c.getContext('2d');
+  const scEl = document.getElementById('sc'), cdEl = document.getElementById('cd'), hpEl = document.getElementById('hp');
+  const ov = document.getElementById('ov'), ti = document.getElementById('ti'), de = document.getElementById('de'), btn = document.getElementById('btn');
 
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
+  const resize = () => { c.width = innerWidth; c.height = innerHeight; };
+  addEventListener('resize', resize); resize();
 
-  let player, lasers, enemies, particles, stars;
-  let score = 0, hp = 100, running = false, fireTimer = 0, spawnTimer = 0;
+  let p, lasers, enemies, parts, waves, stars, score, hp, run = false, fT = 0, sT = 0, lastNova = 0;
+  stars = Array.from({ length: 60 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, s: Math.random() * 2 + 0.5, v: Math.random() * 3 + 1 }));
 
-  stars = Array.from({ length: 55 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    s: Math.random() * 2 + 0.5,
-    v: Math.random() * 2.5 + 1
-  }));
+  const move = x => { if (run) p.x = Math.max(25, Math.min(c.width - 25, x)); };
+  c.addEventListener('touchmove', e => { e.preventDefault(); move(e.touches[0].clientX); }, { passive: false });
+  c.addEventListener('touchstart', e => move(e.touches[0].clientX), { passive: true });
+  c.addEventListener('mousemove', e => { if (e.buttons === 1) move(e.clientX); });
 
-  // Touch & Mouse Drag Control
-  function moveShip(clientX) {
-    if (!running) return;
-    player.x = Math.max(25, Math.min(canvas.width - 25, clientX));
-  }
-  canvas.addEventListener('touchmove', e => {
-    e.preventDefault();
-    moveShip(e.touches[0].clientX);
-  }, { passive: false });
-  canvas.addEventListener('touchstart', e => moveShip(e.touches[0].clientX), { passive: true });
-  canvas.addEventListener('mousemove', e => { if (e.buttons === 1) moveShip(e.clientX); });
-
-  startBtn.addEventListener('click', () => {
-    player = { x: canvas.width / 2, y: canvas.height - 90 };
-    lasers = [];
-    enemies = [];
-    particles = [];
-    score = 0;
-    hp = 100;
-    scoreEl.textContent = '0';
-    hpEl.textContent = '100';
-    running = true;
-    overlay.classList.add('hidden');
+  btn.onclick = () => {
+    p = { x: c.width / 2, y: c.height - 95 };
+    lasers = []; enemies = []; parts = []; waves = [];
+    score = 0; hp = 100; lastNova = performance.now();
+    scEl.textContent = 0; hpEl.textContent = 100;
+    run = true; ov.classList.add('hidden');
     requestAnimationFrame(loop);
-  });
+  };
 
-  function boom(x, y, color) {
-    for (let i = 0; i < 12; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const spd = Math.random() * 4 + 1;
-      particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 1, color });
+  function boom(x, y, col, n = 12) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, spd = Math.random() * 5 + 1.5;
+      parts.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, l: 1, col });
     }
   }
 
-  function loop() {
-    if (!running) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function loop(now) {
+    if (!run) return;
+    ctx.clearRect(0, 0, c.width, c.height);
 
-    // Stars
+    // Cyber Grid & Stars
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.05)';
+    for (let x = 0; x < c.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
     ctx.fillStyle = '#fff';
-    for (let st of stars) {
-      st.y += st.v;
-      if (st.y > canvas.height) { st.y = 0; st.x = Math.random() * canvas.width; }
-      ctx.fillRect(st.x, st.y, st.s, st.s);
+    for (let s of stars) {
+      s.y += s.v; if (s.y > c.height) { s.y = 0; s.x = Math.random() * c.width; }
+      ctx.fillRect(s.x, s.y, s.s, s.s);
     }
 
-    // Auto Fire Dual Lasers
-    fireTimer++;
-    if (fireTimer >= 11) {
-      lasers.push({ x: player.x - 10, y: player.y - 20 });
-      lasers.push({ x: player.x + 10, y: player.y - 20 });
-      fireTimer = 0;
+    // 3-Second 360° All-Direction Plasma Blast
+    const rem = Math.max(0, 3 - (now - lastNova) / 1000);
+    cdEl.textContent = rem.toFixed(1);
+    if (rem <= 0) {
+      lastNova = now;
+      waves.push({ x: p.x, y: p.y, r: 10, a: 1 });
+      // Multi-directional 360° plasma bolts
+      for (let i = 0; i < 24; i++) {
+        const ang = (Math.PI * 2 / 24) * i;
+        lasers.push({ x: p.x, y: p.y, vx: Math.cos(ang) * 13, vy: Math.sin(ang) * 13, nova: true });
+      }
+      // Wipe all enemies on screen
+      enemies.forEach(e => { boom(e.x, e.y, '#ff00ff', 16); score += 150; });
+      enemies = [];
+      scEl.textContent = score;
     }
 
-    // Draw Player Sci-Fi Ship
-    ctx.save();
-    ctx.translate(player.x, player.y);
-    ctx.fillStyle = '#ff9900';
-    ctx.beginPath();
-    ctx.moveTo(-6, 16); ctx.lineTo(0, 26 + Math.random() * 8); ctx.lineTo(6, 16);
-    ctx.fill();
+    // Expanding 360° Shockwave Ring
+    for (let i = waves.length - 1; i >= 0; i--) {
+      const w = waves[i];
+      w.r += 24; w.a -= 0.035;
+      ctx.strokeStyle = `rgba(255, 0, 255, ${w.a})`;
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2); ctx.stroke();
+      if (w.a <= 0) waves.splice(i, 1);
+    }
 
-    ctx.strokeStyle = '#00f3ff';
-    ctx.fillStyle = '#07243d';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, -24); ctx.lineTo(20, 14); ctx.lineTo(0, 8); ctx.lineTo(-20, 14);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // Auto Triple Forward Fire
+    if (++fT >= 10) {
+      [-12, 0, 12].forEach(dx => lasers.push({ x: p.x + dx, y: p.y - 20, vx: dx * 0.12, vy: -12, nova: false }));
+      fT = 0;
+    }
 
-    // Lasers
-    ctx.fillStyle = '#00f3ff';
+    // Player Sci-Fi Ship
+    ctx.save(); ctx.translate(p.x, p.y);
+    ctx.shadowBlur = 15; ctx.shadowColor = '#00f3ff';
+    ctx.fillStyle = '#ff00ff';
+    ctx.beginPath(); ctx.moveTo(-7, 16); ctx.lineTo(0, 28 + Math.random() * 8); ctx.lineTo(7, 16); ctx.fill();
+    ctx.strokeStyle = '#00f3ff'; ctx.fillStyle = '#071d36'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(22, 14); ctx.lineTo(0, 7); ctx.lineTo(-22, 14); ctx.closePath();
+    ctx.fill(); ctx.stroke(); ctx.restore();
+
+    // Update Lasers
     for (let i = lasers.length - 1; i >= 0; i--) {
-      lasers[i].y -= 11;
-      ctx.fillRect(lasers[i].x - 2, lasers[i].y, 4, 14);
-      if (lasers[i].y < -20) lasers.splice(i, 1);
+      const l = lasers[i];
+      l.x += l.vx; l.y += l.vy;
+      ctx.fillStyle = l.nova ? '#ff00ff' : '#00f3ff';
+      ctx.beginPath(); ctx.arc(l.x, l.y, l.nova ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
+      if (l.y < -20 || l.y > c.height + 20 || l.x < -20 || l.x > c.width + 20) lasers.splice(i, 1);
     }
 
-    // Spawn Enemies
-    spawnTimer++;
-    if (spawnTimer >= 35) {
-      enemies.push({
-        x: Math.random() * (canvas.width - 50) + 25,
-        y: -25,
-        v: 3 + Math.random() * 2 + score * 0.0005
-      });
-      spawnTimer = 0;
+    // Spawn & Update Enemies
+    if (++sT >= 28) {
+      enemies.push({ x: Math.random() * (c.width - 50) + 25, y: -25, v: 3.2 + Math.random() * 2 + score * 0.0004 });
+      sT = 0;
     }
 
-    // Update Enemies
     for (let i = enemies.length - 1; i >= 0; i--) {
-      const e = enemies[i];
-      e.y += e.v;
+      const e = enemies[i]; e.y += e.v;
+      ctx.save(); ctx.translate(e.x, e.y);
+      ctx.shadowBlur = 12; ctx.shadowColor = '#ff0055';
+      ctx.strokeStyle = '#ff0055'; ctx.fillStyle = '#2b0514'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 18); ctx.lineTo(17, -12); ctx.lineTo(0, -5); ctx.lineTo(-17, -12); ctx.closePath();
+      ctx.fill(); ctx.stroke(); ctx.restore();
 
-      ctx.save();
-      ctx.translate(e.x, e.y);
-      ctx.strokeStyle = '#ff0055';
-      ctx.fillStyle = '#2d0615';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, 18); ctx.lineTo(16, -12); ctx.lineTo(0, -6); ctx.lineTo(-16, -12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      // Laser Hit
       let hit = false;
       for (let j = lasers.length - 1; j >= 0; j--) {
-        if (Math.hypot(lasers[j].x - e.x, lasers[j].y - e.y) < 22) {
-          boom(e.x, e.y, '#ff0055');
-          enemies.splice(i, 1);
-          lasers.splice(j, 1);
-          score += 100;
-          scoreEl.textContent = score;
-          hit = true;
-          break;
+        if (Math.hypot(lasers[j].x - e.x, lasers[j].y - e.y) < 24) {
+          boom(e.x, e.y, '#ff0055'); enemies.splice(i, 1); lasers.splice(j, 1);
+          score += 100; scEl.textContent = score; hit = true; break;
         }
       }
-      if (hit) continue;
-
-      // Player Hit or Missed
-      if (Math.hypot(player.x - e.x, player.y - e.y) < 26 || e.y > canvas.height + 20) {
-        boom(e.x, e.y, '#ff9900');
-        enemies.splice(i, 1);
-        hp -= 20;
-        hpEl.textContent = Math.max(0, hp);
+      if (!hit && (Math.hypot(p.x - e.x, p.y - e.y) < 26 || e.y > c.height + 20)) {
+        boom(e.x, e.y, '#ff9900'); enemies.splice(i, 1);
+        hp -= 20; hpEl.textContent = Math.max(0, hp);
       }
     }
 
     // Particles
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx; p.y += p.vy; p.life -= 0.05;
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(p.x, p.y, 4, 4);
-      if (p.life <= 0) particles.splice(i, 1);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const pt = parts[i]; pt.x += pt.vx; pt.y += pt.vy; pt.l -= 0.05;
+      ctx.globalAlpha = Math.max(0, pt.l); ctx.fillStyle = pt.col;
+      ctx.fillRect(pt.x, pt.y, 4, 4);
+      if (pt.l <= 0) parts.splice(i, 1);
     }
     ctx.globalAlpha = 1;
 
-    // Game Over
     if (hp <= 0) {
-      running = false;
-      titleEl.textContent = 'GAME OVER';
-      descEl.innerHTML = `তোমার স্কোর: <b>${score}</b>`;
-      startBtn.textContent = 'PLAY AGAIN';
-      overlay.classList.remove('hidden');
-      return;
+      run = false; ti.textContent = 'MISSION OVER';
+      de.innerHTML = `তোমার স্কোর: <b>${score}</b>`; btn.textContent = 'PLAY AGAIN';
+      ov.classList.remove('hidden'); return;
     }
-
     requestAnimationFrame(loop);
   }
 </script>
