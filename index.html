@@ -3,18 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>360° Plasma Fighter</title>
+  <title>3D Custom Pilot // Hyper Space Fight</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body { background: #020308; color: #00f3ff; font-family: sans-serif; overflow: hidden; touch-action: none; }
-    canvas { display: block; width: 100vw; height: 100vh; background: radial-gradient(circle, #0d1636 0%, #020308 100%); }
-    .hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 14px 18px; font-weight: 800; font-size: 0.95rem; text-shadow: 0 0 10px #00f3ff; pointer-events: none; z-index: 10; }
+    body { background: #010206; color: #00f3ff; font-family: 'Segoe UI', sans-serif; overflow: hidden; touch-action: none; }
+    canvas { display: block; width: 100vw; height: 100vh; background: radial-gradient(circle at center, #091330 0%, #010206 100%); }
+    .hud {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px; font-weight: 800; font-size: 0.95rem;
+      text-shadow: 0 0 10px #00f3ff; pointer-events: none; z-index: 10;
+    }
     .nova { color: #ff00ff; text-shadow: 0 0 10px #ff00ff; }
-    .hp { color: #00ff9d; text-shadow: 0 0 10px #00ff9d; }
-    .overlay { position: fixed; inset: 0; background: rgba(2,3,10,0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; z-index: 20; }
-    h1 { font-size: 2rem; letter-spacing: 2px; background: linear-gradient(90deg, #00f3ff, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+    .god { color: #ffd700; text-shadow: 0 0 10px #ffd700; }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(2, 3, 12, 0.9);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; padding: 20px; z-index: 20;
+    }
+    .preview-img {
+      width: 90px; height: 90px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #00f3ff; box-shadow: 0 0 20px #00f3ff; margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 2rem; letter-spacing: 2px;
+      background: linear-gradient(90deg, #00f3ff, #ff00ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
     p { color: #a5c8ff; margin-bottom: 24px; line-height: 1.5; font-size: 0.95rem; }
-    button { padding: 14px 36px; font-size: 1rem; font-weight: bold; color: #020308; background: linear-gradient(90deg, #00f3ff, #ff00ff); border: none; border-radius: 30px; box-shadow: 0 0 20px #ff00ff; cursor: pointer; }
+    button {
+      padding: 14px 38px; font-size: 1.05rem; font-weight: bold; color: #020308;
+      background: linear-gradient(90deg, #00f3ff, #ff00ff);
+      border: none; border-radius: 30px; box-shadow: 0 0 22px #ff00ff; cursor: pointer;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -22,155 +44,326 @@
 
 <div class="hud">
   <div>SCORE: <span id="sc">0</span></div>
-  <div class="nova">PLASMA: <span id="cd">3.0</span>s</div>
-  <div class="hp">HP: <span id="hp">100</span>%</div>
+  <div class="nova">3D PLASMA: <span id="cd">3.0</span>s</div>
+  <div class="god">SHIELD: ∞</div>
 </div>
+
 <canvas id="c"></canvas>
+
 <div id="ov" class="overlay">
-  <h1 id="ti">NOVA PLASMA 2D</h1>
-  <p id="de">আঙুল দিয়ে প্লেন সরান। প্রতি ৩ সেকেন্ড পর পর<br>চারদিকে 360° প্লাজমা ব্লাস্ট হয়ে সব শত্রু শেষ হবে!</p>
-  <button id="btn">LAUNCH</button>
+  <img src="https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/axtvgztrmxs3yqhdcppg" class="preview-img" alt="Pilot">
+  <h1>3D ACE COMMANDER</h1>
+  <p>আঙুল দিয়ে ড্র্যাগ করে বা কীবোর্ডে 3D প্লেন কন্ট্রোল করো।<br>প্লেনের মাঝে তোমার ছবিসহ প্রতি ৩ সেকেন্ডে 360° প্লাজমা ব্লাস্ট!</p>
+  <button id="btn">LAUNCH 3D SHIP</button>
 </div>
 
 <script>
   const c = document.getElementById('c'), ctx = c.getContext('2d');
-  const scEl = document.getElementById('sc'), cdEl = document.getElementById('cd'), hpEl = document.getElementById('hp');
-  const ov = document.getElementById('ov'), ti = document.getElementById('ti'), de = document.getElementById('de'), btn = document.getElementById('btn');
+  const scEl = document.getElementById('sc'), cdEl = document.getElementById('cd');
+  const ov = document.getElementById('ov'), btn = document.getElementById('btn');
+
+  // Load Pilot Image
+  const pilotImg = new Image();
+  pilotImg.crossOrigin = "anonymous";
+  let imgLoaded = false;
+  pilotImg.onload = () => { imgLoaded = true; };
+  pilotImg.src = "https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/axtvgztrmxs3yqhdcppg";
 
   const resize = () => { c.width = innerWidth; c.height = innerHeight; };
   addEventListener('resize', resize); resize();
 
-  let p, lasers, enemies, parts, waves, stars, score, hp, run = false, fT = 0, sT = 0, lastNova = 0;
-  stars = Array.from({ length: 60 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, s: Math.random() * 2 + 0.5, v: Math.random() * 3 + 1 }));
+  // 3D Perspective Projection
+  const FOV = 460;
+  function proj(x, y, z) {
+    const scale = FOV / (FOV + z);
+    return { x: c.width / 2 + x * scale, y: c.height / 2 + y * scale, s: scale };
+  }
 
-  const move = x => { if (run) p.x = Math.max(25, Math.min(c.width - 25, x)); };
-  c.addEventListener('touchmove', e => { e.preventDefault(); move(e.touches[0].clientX); }, { passive: false });
-  c.addEventListener('touchstart', e => move(e.touches[0].clientX), { passive: true });
-  c.addEventListener('mousemove', e => { if (e.buttons === 1) move(e.clientX); });
+  let p = { x: 0, y: 130, z: 40, roll: 0 };
+  let lasers = [], enemies = [], parts = [], waves = [], stars = [];
+  let score = 0, run = false, fT = 0, sT = 0, lastNova = 0, keys = {};
+
+  for (let i = 0; i < 140; i++) {
+    stars.push({ x: (Math.random() - 0.5) * 1800, y: (Math.random() - 0.5) * 1400, z: Math.random() * 1400 });
+  }
+
+  // Touch & Mouse Drag Control
+  function moveToScreen(sx, sy) {
+    if (!run) return;
+    const targetX = (sx - c.width / 2) * 1.15;
+    const targetY = (sy - c.height / 2) * 1.1;
+    p.roll = Math.max(-0.45, Math.min(0.45, (targetX - p.x) * 0.015));
+    p.x = Math.max(-340, Math.min(340, targetX));
+    p.y = Math.max(-220, Math.min(260, targetY));
+  }
+  c.addEventListener('touchmove', e => { e.preventDefault(); moveToScreen(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  c.addEventListener('touchstart', e => moveToScreen(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  c.addEventListener('mousemove', e => { if (e.buttons === 1) moveToScreen(e.clientX, e.clientY); });
+  addEventListener('keydown', e => keys[e.code] = true);
+  addEventListener('keyup', e => keys[e.code] = false);
 
   btn.onclick = () => {
-    p = { x: c.width / 2, y: c.height - 95 };
+    p = { x: 0, y: 130, z: 40, roll: 0 };
     lasers = []; enemies = []; parts = []; waves = [];
-    score = 0; hp = 100; lastNova = performance.now();
-    scEl.textContent = 0; hpEl.textContent = 100;
+    score = 0; lastNova = performance.now();
+    scEl.textContent = 0;
     run = true; ov.classList.add('hidden');
     requestAnimationFrame(loop);
   };
 
-  function boom(x, y, col, n = 12) {
+  function boom(x, y, z, col, n = 14) {
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, spd = Math.random() * 5 + 1.5;
-      parts.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, l: 1, col });
+      parts.push({
+        x, y, z,
+        vx: (Math.random() - 0.5) * 16,
+        vy: (Math.random() - 0.5) * 16,
+        vz: (Math.random() - 0.5) * 16,
+        l: 1, col
+      });
     }
   }
 
+  // Complex Multi-Part 3D Player Starfighter with Pilot Photo Core
+  function drawComplex3DShip() {
+    const pos = proj(p.x, p.y, p.z);
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
+    ctx.rotate(p.roll);
+
+    // Outer Rotating Energy Shield
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 95, 58, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Twin Rear Thruster Flames
+    ctx.fillStyle = '#ff00ff';
+    const flameH = 26 + Math.random() * 14;
+    ctx.beginPath(); ctx.moveTo(-26, 36); ctx.lineTo(-20, 36 + flameH); ctx.lineTo(-14, 36); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(14, 36); ctx.lineTo(20, 36 + flameH); ctx.lineTo(26, 36); ctx.fill();
+
+    // Main Swept-Back Mechanical Wings (Complex Polygon)
+    ctx.fillStyle = '#0a1e3c';
+    ctx.strokeStyle = '#00f3ff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -68);     // Nose tip
+    ctx.lineTo(18, -32);    // Forward canard right
+    ctx.lineTo(86, 18);     // Outer wingtip right
+    ctx.lineTo(82, 42);     // Wing trailing edge right
+    ctx.lineTo(36, 32);     // Inner stabilizer right
+    ctx.lineTo(24, 48);     // Engine pod right
+    ctx.lineTo(0, 36);      // Center tail
+    ctx.lineTo(-24, 48);    // Engine pod left
+    ctx.lineTo(-36, 32);    // Inner stabilizer left
+    ctx.lineTo(-82, 42);    // Wing trailing edge left
+    ctx.lineTo(-86, 18);    // Outer wingtip left
+    ctx.lineTo(-18, -32);   // Forward canard left
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Wingtip Laser Cannons
+    ctx.fillStyle = '#ff00ff';
+    ctx.fillRect(-88, 2, 5, 28);
+    ctx.fillRect(83, 2, 5, 28);
+
+    // Armor Plating Lines
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.5)';
+    ctx.beginPath();
+    ctx.moveTo(-42, 4); ctx.lineTo(-28, 34);
+    ctx.moveTo(42, 4); ctx.lineTo(28, 34);
+    ctx.stroke();
+
+    // Center Circular Pilot Core with User Photo
+    const r = 32;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 2, r, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+
+    if (imgLoaded) {
+      ctx.drawImage(pilotImg, -r, 2 - r, r * 2, r * 2);
+    } else {
+      ctx.fillStyle = '#00f3ff';
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Glowing Cockpit Ring around Photo
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 3;
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = '#ffd700';
+    ctx.beginPath();
+    ctx.arc(0, 2, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // Complex 3D Alien Interceptor Enemy
+  function drawComplex3DEnemy(e, time) {
+    const pos = proj(e.x, e.y, e.z);
+    const sz = Math.max(6, 42 * pos.s);
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
+    ctx.rotate(Math.sin(time + e.rot) * 0.25);
+
+    ctx.strokeStyle = '#ff0055';
+    ctx.fillStyle = '#2a0414';
+    ctx.lineWidth = 2;
+
+    // Multi-wing interceptor silhouette
+    ctx.beginPath();
+    ctx.moveTo(0, sz);              // Front spike
+    ctx.lineTo(sz * 0.35, sz * 0.2);
+    ctx.lineTo(sz * 1.2, -sz * 0.3); // Right blade wing
+    ctx.lineTo(sz * 0.8, -sz * 0.8);
+    ctx.lineTo(sz * 0.25, -sz * 0.4);
+    ctx.lineTo(0, -sz * 0.7);
+    ctx.lineTo(-sz * 0.25, -sz * 0.4);
+    ctx.lineTo(-sz * 0.8, -sz * 0.8);
+    ctx.lineTo(-sz * 1.2, -sz * 0.3); // Left blade wing
+    ctx.lineTo(-sz * 0.35, sz * 0.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing Core
+    ctx.fillStyle = '#ff9900';
+    ctx.beginPath();
+    ctx.arc(0, 0, sz * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  let t = 0;
   function loop(now) {
     if (!run) return;
+    t += 0.05;
     ctx.clearRect(0, 0, c.width, c.height);
 
-    // Cyber Grid & Stars
-    ctx.strokeStyle = 'rgba(0, 243, 255, 0.05)';
-    for (let x = 0; x < c.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
+    // 3D Starfield Tunnel
     ctx.fillStyle = '#fff';
     for (let s of stars) {
-      s.y += s.v; if (s.y > c.height) { s.y = 0; s.x = Math.random() * c.width; }
-      ctx.fillRect(s.x, s.y, s.s, s.s);
+      s.z -= 20;
+      if (s.z <= 1) { s.z = 1400; s.x = (Math.random() - 0.5) * 1800; s.y = (Math.random() - 0.5) * 1400; }
+      const pos = proj(s.x, s.y, s.z);
+      const sz = Math.max(0.8, 3.2 * pos.s);
+      ctx.globalAlpha = Math.min(1, pos.s * 1.4);
+      ctx.fillRect(pos.x, pos.y, sz, sz);
     }
+    ctx.globalAlpha = 1;
 
-    // 3-Second 360° All-Direction Plasma Blast
+    // Keyboard Support
+    if (keys['ArrowLeft'] || keys['KeyA']) { p.x = Math.max(-340, p.x - 9); p.roll = -0.3; }
+    else if (keys['ArrowRight'] || keys['KeyD']) { p.x = Math.min(340, p.x + 9); p.roll = 0.3; }
+    else p.roll *= 0.88;
+    if (keys['ArrowUp'] || keys['KeyW']) p.y = Math.max(-220, p.y - 7);
+    if (keys['ArrowDown'] || keys['KeyS']) p.y = Math.min(260, p.y + 7);
+
+    // 3-Second 360° All-Direction 3D Plasma Blast
     const rem = Math.max(0, 3 - (now - lastNova) / 1000);
     cdEl.textContent = rem.toFixed(1);
     if (rem <= 0) {
       lastNova = now;
-      waves.push({ x: p.x, y: p.y, r: 10, a: 1 });
-      // Multi-directional 360° plasma bolts
+      const pPos = proj(p.x, p.y, p.z);
+      waves.push({ x: pPos.x, y: pPos.y, r: 20, a: 1 });
+
       for (let i = 0; i < 24; i++) {
-        const ang = (Math.PI * 2 / 24) * i;
-        lasers.push({ x: p.x, y: p.y, vx: Math.cos(ang) * 13, vy: Math.sin(ang) * 13, nova: true });
+                const ang = (Math.PI * 2 / 24) * i;
+        lasers.push({ x: p.x, y: p.y, z: p.z + 20, vx: Math.cos(ang) * 16, vy: Math.sin(ang) * 16, vz: 28, nova: true });
       }
-      // Wipe all enemies on screen
-      enemies.forEach(e => { boom(e.x, e.y, '#ff00ff', 16); score += 150; });
+      enemies.forEach(e => { boom(e.x, e.y, e.z, '#ff00ff', 16); score += 200; });
       enemies = [];
       scEl.textContent = score;
     }
 
-    // Expanding 360° Shockwave Ring
+    // 360° Plasma Shockwave
     for (let i = waves.length - 1; i >= 0; i--) {
       const w = waves[i];
-      w.r += 24; w.a -= 0.035;
+      w.r += 28; w.a -= 0.032;
       ctx.strokeStyle = `rgba(255, 0, 255, ${w.a})`;
-      ctx.lineWidth = 8;
+      ctx.lineWidth = 10;
       ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2); ctx.stroke();
       if (w.a <= 0) waves.splice(i, 1);
     }
 
-    // Auto Triple Forward Fire
-    if (++fT >= 10) {
-      [-12, 0, 12].forEach(dx => lasers.push({ x: p.x + dx, y: p.y - 20, vx: dx * 0.12, vy: -12, nova: false }));
+    // Auto Wingtip + Nose Triple Lasers
+    if (++fT >= 9) {
+      [-75, 0, 75].forEach(dx => lasers.push({ x: p.x + dx, y: p.y, z: p.z + 30, vx: 0, vy: 0, vz: 38, nova: false }));
       fT = 0;
     }
 
-    // Player Sci-Fi Ship
-    ctx.save(); ctx.translate(p.x, p.y);
-    ctx.shadowBlur = 15; ctx.shadowColor = '#00f3ff';
-    ctx.fillStyle = '#ff00ff';
-    ctx.beginPath(); ctx.moveTo(-7, 16); ctx.lineTo(0, 28 + Math.random() * 8); ctx.lineTo(7, 16); ctx.fill();
-    ctx.strokeStyle = '#00f3ff'; ctx.fillStyle = '#071d36'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(22, 14); ctx.lineTo(0, 7); ctx.lineTo(-22, 14); ctx.closePath();
-    ctx.fill(); ctx.stroke(); ctx.restore();
-
-    // Update Lasers
+    // Update 3D Lasers
     for (let i = lasers.length - 1; i >= 0; i--) {
       const l = lasers[i];
-      l.x += l.vx; l.y += l.vy;
+      l.x += l.vx; l.y += l.vy; l.z += l.vz;
+      const pos = proj(l.x, l.y, l.z);
       ctx.fillStyle = l.nova ? '#ff00ff' : '#00f3ff';
-      ctx.beginPath(); ctx.arc(l.x, l.y, l.nova ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
-      if (l.y < -20 || l.y > c.height + 20 || l.x < -20 || l.x > c.width + 20) lasers.splice(i, 1);
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, Math.max(2, (l.nova ? 7 : 5) * pos.s), 0, Math.PI * 2);
+      ctx.fill();
+      if (l.z > 1350 || l.z < -200) lasers.splice(i, 1);
     }
 
-    // Spawn & Update Enemies
-    if (++sT >= 28) {
-      enemies.push({ x: Math.random() * (c.width - 50) + 25, y: -25, v: 3.2 + Math.random() * 2 + score * 0.0004 });
+    // Spawn & Update 3D Enemies
+    if (++sT >= 22) {
+      enemies.push({
+        x: (Math.random() - 0.5) * 600,
+        y: (Math.random() - 0.5) * 380,
+        z: 1300,
+        v: 13 + Math.random() * 7,
+        rot: Math.random() * 6
+      });
       sT = 0;
     }
+    enemies.sort((a, b) => b.z - a.z);
 
     for (let i = enemies.length - 1; i >= 0; i--) {
-      const e = enemies[i]; e.y += e.v;
-      ctx.save(); ctx.translate(e.x, e.y);
-      ctx.shadowBlur = 12; ctx.shadowColor = '#ff0055';
-      ctx.strokeStyle = '#ff0055'; ctx.fillStyle = '#2b0514'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, 18); ctx.lineTo(17, -12); ctx.lineTo(0, -5); ctx.lineTo(-17, -12); ctx.closePath();
-      ctx.fill(); ctx.stroke(); ctx.restore();
+      const e = enemies[i];
+      e.z -= e.v;
+      drawComplex3DEnemy(e, t);
 
       let hit = false;
       for (let j = lasers.length - 1; j >= 0; j--) {
-        if (Math.hypot(lasers[j].x - e.x, lasers[j].y - e.y) < 24) {
-          boom(e.x, e.y, '#ff0055'); enemies.splice(i, 1); lasers.splice(j, 1);
-          score += 100; scEl.textContent = score; hit = true; break;
+        const l = lasers[j];
+        if (Math.abs(l.z - e.z) < 65 && Math.hypot(l.x - e.x, l.y - e.y) < 65) {
+          boom(e.x, e.y, e.z, '#ff0055');
+          enemies.splice(i, 1); lasers.splice(j, 1);
+          score += 150; scEl.textContent = score; hit = true; break;
         }
       }
-      if (!hit && (Math.hypot(p.x - e.x, p.y - e.y) < 26 || e.y > c.height + 20)) {
-        boom(e.x, e.y, '#ff9900'); enemies.splice(i, 1);
-        hp -= 20; hpEl.textContent = Math.max(0, hp);
+      if (!hit && e.z <= p.z + 40 && Math.hypot(p.x - e.x, p.y - e.y) < 85) {
+        boom(e.x, e.y, e.z, '#ffd700');
+        enemies.splice(i, 1);
+        score += 200; scEl.textContent = score;
+      } else if (!hit && e.z < -200) {
+        enemies.splice(i, 1);
       }
     }
 
-    // Particles
+    drawComplex3DShip();
+
+    // 3D Particles
     for (let i = parts.length - 1; i >= 0; i--) {
-      const pt = parts[i]; pt.x += pt.vx; pt.y += pt.vy; pt.l -= 0.05;
-      ctx.globalAlpha = Math.max(0, pt.l); ctx.fillStyle = pt.col;
-      ctx.fillRect(pt.x, pt.y, 4, 4);
+      const pt = parts[i];
+      pt.x += pt.vx; pt.y += pt.vy; pt.z += pt.vz; pt.l -= 0.045;
+      const pos = proj(pt.x, pt.y, pt.z);
+      ctx.globalAlpha = Math.max(0, pt.l);
+      ctx.fillStyle = pt.col;
+      ctx.fillRect(pos.x, pos.y, 5 * pos.s + 2, 5 * pos.s + 2);
       if (pt.l <= 0) parts.splice(i, 1);
     }
     ctx.globalAlpha = 1;
 
-    if (hp <= 0) {
-      run = false; ti.textContent = 'MISSION OVER';
-      de.innerHTML = `তোমার স্কোর: <b>${score}</b>`; btn.textContent = 'PLAY AGAIN';
-      ov.classList.remove('hidden'); return;
-    }
     requestAnimationFrame(loop);
   }
 </script>
 </body>
 </html>
+
